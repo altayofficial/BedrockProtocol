@@ -29,6 +29,7 @@ use pmmp\encoding\Byte;
 use pmmp\encoding\ByteBufferReader;
 use pmmp\encoding\ByteBufferWriter;
 use pmmp\encoding\VarInt;
+use pocketmine\network\mcpe\protocol\PacketDecodeException;
 use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
 use pocketmine\network\mcpe\protocol\types\GetTypeIdFromConstTrait;
 use pocketmine\network\mcpe\protocol\types\recipe\RecipeIngredient;
@@ -42,6 +43,8 @@ final class CraftRecipeAutoStackRequestAction extends ItemStackRequestAction{
 	use GetTypeIdFromConstTrait;
 
 	public const ID = ItemStackRequestActionType::CRAFTING_RECIPE_AUTO;
+
+	public const MAX_INGREDIENTS = 256;
 
 	/**
 	 * @param RecipeIngredient[] $ingredients
@@ -67,7 +70,11 @@ final class CraftRecipeAutoStackRequestAction extends ItemStackRequestAction{
 		$recipeId = CommonTypes::readRecipeNetId($in);
 		$repetitions = Byte::readUnsigned($in);
 		$ingredients = [];
-		for($i = 0, $count = VarInt::readUnsignedInt($in); $i < $count; ++$i){
+		$count = VarInt::readUnsignedInt($in);
+		if($count > self::MAX_INGREDIENTS){
+			throw new PacketDecodeException("Too many ingredients ($count), at most " . self::MAX_INGREDIENTS . " are accepted");
+		}
+		for($i = 0; $i < $count; ++$i){
 			$ingredients[] = CommonTypes::getRecipeIngredient($in);
 		}
 		return new self($recipeId, $repetitions, $ingredients);
