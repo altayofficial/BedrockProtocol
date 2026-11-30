@@ -63,7 +63,6 @@ class InventoryTransactionChangedSlotsHackTest extends TestCase{
 	}
 
 	public function testALengthIsRefusedBeforeWhatItAnnouncesIsRead() : void{
-		//only the length, with none of the bytes it announces: looping to find that out is the cost to avoid
 		$out = new ByteBufferWriter();
 		Byte::writeUnsigned($out, 28);
 		VarInt::writeUnsignedInt($out, 4000000000);

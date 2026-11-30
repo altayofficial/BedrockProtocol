@@ -33,11 +33,6 @@ use pocketmine\network\mcpe\protocol\PacketDecodeException;
 use function count;
 
 final class InventoryTransactionChangedSlotsHack{
-	/**
-	 * A slot index is one byte and so is a container ID. A longer list of either can only name the same ones
-	 * again, so it is refused before anything is read: the length comes from the client, and it used to be
-	 * walked whatever it said.
-	 */
 	public const MAX_LIST_LENGTH = 256;
 
 	/**
@@ -54,12 +49,8 @@ final class InventoryTransactionChangedSlotsHack{
 	public function getChangedSlotIndexes() : array{ return $this->changedSlotIndexes; }
 
 	/**
-	 * Reads the list of these a transaction carries.
-	 *
 	 * @return self[]
 	 * @phpstan-return list<self>
-	 *
-	 * @throws PacketDecodeException
 	 */
 	public static function readList(ByteBufferReader $in) : array{
 		$len = VarInt::readUnsignedInt($in);
@@ -73,9 +64,6 @@ final class InventoryTransactionChangedSlotsHack{
 		return $result;
 	}
 
-	/**
-	 * @throws PacketDecodeException
-	 */
 	public static function read(ByteBufferReader $in) : self{
 		$containerId = Byte::readUnsigned($in);
 		$len = VarInt::readUnsignedInt($in);
