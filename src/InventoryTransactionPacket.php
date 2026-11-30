@@ -73,9 +73,7 @@ class InventoryTransactionPacket extends DataPacket implements ClientboundPacket
 
 		$this->requestChangedSlots = [];
 		if($hasChangedSlots){
-			for($i = 0, $len = VarInt::readUnsignedInt($in); $i < $len; ++$i){
-				$this->requestChangedSlots[] = InventoryTransactionChangedSlotsHack::read($in);
-			}
+			$this->requestChangedSlots = InventoryTransactionChangedSlotsHack::readList($in);
 		}
 
 		$transactionType = VarInt::readUnsignedInt($in);
