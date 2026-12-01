@@ -71,6 +71,7 @@ use pocketmine\utils\Binary;
 use pocketmine\utils\Limits;
 use Ramsey\Uuid\Uuid;
 use Ramsey\Uuid\UuidInterface;
+use ValueError;
 use function count;
 use function strlen;
 use function strrev;
@@ -758,5 +759,22 @@ final class CommonTypes{
 		}else{
 			self::putBool($out, false);
 		}
+	}
+
+	/**
+	 * Skips $len bytes in the buffer without allocating a string.
+	 *
+	 * @throws DataDecodeException if there are not enough bytes available
+	 * @throws ValueError         if $len is negative
+	 */
+	public static function skipBytes(ByteBufferReader $in, int $len) : void{
+		if($len < 0){
+			throw new ValueError("Length cannot be negative");
+		}
+		$remaining = $in->getUnreadLength();
+		if($len > $remaining){
+			throw new DataDecodeException("Need at least $len bytes, but only have $remaining bytes");
+		}
+		$in->setOffset($in->getOffset() + $len);
 	}
 }
