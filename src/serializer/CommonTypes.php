@@ -120,6 +120,9 @@ final class CommonTypes{
 		$skinResourcePatch = self::getString($in);
 		$skinData = self::getSkinImage($in);
 		$animationCount = VarInt::readUnsignedInt($in);
+		if($animationCount > SkinData::MAX_LIST_LENGTH){
+			throw new PacketDecodeException("Too many skin animations ($animationCount), at most " . SkinData::MAX_LIST_LENGTH . " are accepted");
+		}
 		$animations = [];
 		for($i = 0; $i < $animationCount; ++$i){
 			$skinImage = self::getSkinImage($in);
@@ -137,6 +140,9 @@ final class CommonTypes{
 		$armSize = Byte::readUnsigned($in);
 		$skinColor = LE::readSignedInt($in);
 		$personaPieceCount = VarInt::readUnsignedInt($in);
+		if($personaPieceCount > SkinData::MAX_LIST_LENGTH){
+			throw new PacketDecodeException("Too many persona pieces ($personaPieceCount), at most " . SkinData::MAX_LIST_LENGTH . " are accepted");
+		}
 		$personaPieces = [];
 		for($i = 0; $i < $personaPieceCount; ++$i){
 			$pieceId = self::getString($in);
@@ -147,6 +153,9 @@ final class CommonTypes{
 			$personaPieces[] = new PersonaSkinPiece($pieceId, $pieceType, $packId, $isDefaultPiece, $productId);
 		}
 		$pieceTintColorCount = VarInt::readUnsignedInt($in);
+		if($pieceTintColorCount > SkinData::MAX_LIST_LENGTH){
+			throw new PacketDecodeException("Too many piece tint colors ($pieceTintColorCount), at most " . SkinData::MAX_LIST_LENGTH . " are accepted");
+		}
 		$pieceTintColors = [];
 		for($i = 0; $i < $pieceTintColorCount; ++$i){
 			$pieceType = self::getString($in);

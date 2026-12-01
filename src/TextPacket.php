@@ -52,6 +52,8 @@ class TextPacket extends DataPacket implements ClientboundPacket, ServerboundPac
 	public const TYPE_JSON = 10;
 	public const TYPE_JSON_ANNOUNCEMENT = 11;
 
+	public const MAX_PARAMETERS = 256;
+
 	public int $type;
 	public bool $needsTranslation = false;
 	public string $sourceName;
@@ -151,6 +153,9 @@ class TextPacket extends DataPacket implements ClientboundPacket, ServerboundPac
 				}
 				$this->message = CommonTypes::getString($in);
 				$count = VarInt::readUnsignedInt($in);
+				if($count > self::MAX_PARAMETERS){
+					throw new PacketDecodeException("Too many parameters ($count), at most " . self::MAX_PARAMETERS . " are accepted");
+				}
 				for($i = 0; $i < $count; ++$i){
 					$this->parameters[] = CommonTypes::getString($in);
 				}
