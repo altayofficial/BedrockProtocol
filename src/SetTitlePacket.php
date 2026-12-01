@@ -83,7 +83,7 @@ class SetTitlePacket extends DataPacket implements ClientboundPacket{
 		$this->fadeInTime = VarInt::readSignedInt($in);
 		$this->stayTime = VarInt::readSignedInt($in);
 		$this->fadeOutTime = VarInt::readSignedInt($in);
-		$this->xuid = CommonTypes::getString($in);
+		$this->xuid = CommonTypes::getString($in, CommonTypes::MAX_XBOX_USER_ID_LENGTH);
 		$this->platformOnlineId = CommonTypes::getString($in);
 		$this->filteredTitleText = CommonTypes::getString($in);
 	}

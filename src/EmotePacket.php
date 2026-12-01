@@ -80,7 +80,7 @@ class EmotePacket extends DataPacket implements ClientboundPacket, ServerboundPa
 		$this->actorRuntimeId = CommonTypes::getActorRuntimeId($in);
 		$this->emoteId = CommonTypes::getString($in);
 		$this->emoteLengthTicks = VarInt::readUnsignedInt($in);
-		$this->xboxUserId = CommonTypes::getString($in);
+		$this->xboxUserId = CommonTypes::getString($in, CommonTypes::MAX_XBOX_USER_ID_LENGTH);
 		$this->platformChatId = CommonTypes::getString($in);
 		$this->flags = Byte::readUnsigned($in);
 	}

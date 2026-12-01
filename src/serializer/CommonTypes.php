@@ -79,6 +79,12 @@ use function substr;
 
 final class CommonTypes{
 
+	public const MAX_TRUSTED_SKIN_FLAG_LENGTH = 16;
+	/**
+	 * Xbox Live XUIDs are 16 decimal digits; the + 4 is a 4-byte safety margin (also covering the full 20-digit uint64 decimal range).
+	 */
+	public const MAX_XBOX_USER_ID_LENGTH = 16 + 4;
+
 	private function __construct(){
 		//NOOP
 	}
@@ -122,8 +128,8 @@ final class CommonTypes{
 
 	/** @throws DataDecodeException */
 	public static function getSkin(ByteBufferReader $in) : SkinData{
-		$skinId = self::getString($in);
-		$skinResourcePatch = self::getString($in);
+		$skinId = self::getString($in, Limits::UINT16_MAX);
+		$skinResourcePatch = self::getString($in, Limits::UINT16_MAX);
 		$skinData = self::getSkinImage($in);
 		$animationCount = VarInt::readUnsignedInt($in);
 		$animations = [];
@@ -136,10 +142,10 @@ final class CommonTypes{
 		}
 		$capeData = self::getSkinImage($in);
 		$geometryData = self::getString($in);
-		$geometryDataVersion = self::getString($in);
+		$geometryDataVersion = self::getString($in, Limits::UINT16_MAX);
 		$animationData = self::getString($in);
-		$capeId = self::getString($in);
-		$fullSkinId = self::getString($in);
+		$capeId = self::getString($in, Limits::UINT16_MAX);
+		$fullSkinId = self::getString($in, Limits::UINT16_MAX);
 		$armSize = Byte::readUnsigned($in);
 		$skinColor = LE::readSignedInt($in);
 		$personaPieceCount = VarInt::readUnsignedInt($in);
@@ -171,8 +177,8 @@ final class CommonTypes{
 		$capeOnClassic = self::getBool($in);
 		$isPrimaryUser = self::getBool($in);
 		$override = self::getBool($in);
-		$trustedSkinFlag = self::getString($in);
-		$profileHash = self::getString($in);
+		$trustedSkinFlag = self::getString($in, self::MAX_TRUSTED_SKIN_FLAG_LENGTH);
+		$profileHash = self::getString($in, Limits::UINT16_MAX);
 
 		return new SkinData(
 			$skinId,

@@ -70,7 +70,7 @@ class BookEditPacket extends DataPacket implements ServerboundPacket{
 			case self::TYPE_SIGN_BOOK:
 				$this->title = CommonTypes::getString($in);
 				$this->author = CommonTypes::getString($in);
-				$this->xuid = CommonTypes::getString($in);
+				$this->xuid = CommonTypes::getString($in, CommonTypes::MAX_XBOX_USER_ID_LENGTH);
 				break;
 			default:
 				throw new PacketDecodeException("Unknown book edit type $this->type!");

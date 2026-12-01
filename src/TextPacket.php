@@ -157,7 +157,7 @@ class TextPacket extends DataPacket implements ClientboundPacket, ServerboundPac
 				break;
 		}
 
-		$this->xboxUserId = CommonTypes::getString($in);
+		$this->xboxUserId = CommonTypes::getString($in, CommonTypes::MAX_XBOX_USER_ID_LENGTH);
 		$this->platformChatId = CommonTypes::getString($in);
 		$this->filteredMessage = CommonTypes::readOptional($in, CommonTypes::getString(...));
 	}
