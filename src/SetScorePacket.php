@@ -31,6 +31,7 @@ use pmmp\encoding\LE;
 use pmmp\encoding\VarInt;
 use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
 use pocketmine\network\mcpe\protocol\types\ScorePacketEntry;
+use pocketmine\utils\Limits;
 use function count;
 
 class SetScorePacket extends DataPacket implements ClientboundPacket{
@@ -66,24 +67,24 @@ class SetScorePacket extends DataPacket implements ClientboundPacket{
 		for($i = 0, $i2 = VarInt::readUnsignedInt($in); $i < $i2; ++$i){
 			$entry = new ScorePacketEntry();
 			$entry->type = VarInt::readUnsignedInt($in);
-			CommonTypes::getString($in); //action id, redundant with the type
+			CommonTypes::skipBytes($in, VarInt::readUnsignedInt($in)); //action id, redundant with the type
 			switch($entry->type){
 				case ScorePacketEntry::TYPE_REMOVE:
 					$entry->scoreboardId = VarInt::readSignedLong($in);
-					$entry->objectiveName = CommonTypes::readOptional($in, CommonTypes::getString(...));
+					$entry->objectiveName = CommonTypes::readOptional($in, static fn(ByteBufferReader $in) : string => CommonTypes::getString($in, Limits::INT16_MAX));
 					break;
 				case ScorePacketEntry::TYPE_PLAYER:
 				case ScorePacketEntry::TYPE_ENTITY:
 					$entry->scoreboardId = VarInt::readSignedLong($in);
-					$entry->objectiveName = CommonTypes::getString($in);
+					$entry->objectiveName = CommonTypes::getString($in, Limits::INT16_MAX);
 					$entry->score = LE::readSignedInt($in);
 					$entry->actorUniqueId = CommonTypes::getActorUniqueId($in);
 					break;
 				case ScorePacketEntry::TYPE_FAKE_PLAYER:
 					$entry->scoreboardId = VarInt::readSignedLong($in);
-					$entry->objectiveName = CommonTypes::getString($in);
+					$entry->objectiveName = CommonTypes::getString($in, Limits::INT16_MAX);
 					$entry->score = LE::readSignedInt($in);
-					$entry->customName = CommonTypes::getString($in);
+					$entry->customName = CommonTypes::getString($in, Limits::INT16_MAX);
 					break;
 				default:
 					throw new PacketDecodeException("Unknown entry type $entry->type");

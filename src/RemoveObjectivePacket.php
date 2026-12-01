@@ -28,6 +28,7 @@ namespace pocketmine\network\mcpe\protocol;
 use pmmp\encoding\ByteBufferReader;
 use pmmp\encoding\ByteBufferWriter;
 use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
+use pocketmine\utils\Limits;
 
 class RemoveObjectivePacket extends DataPacket implements ClientboundPacket{
 	public const NETWORK_ID = ProtocolInfo::REMOVE_OBJECTIVE_PACKET;
@@ -44,7 +45,7 @@ class RemoveObjectivePacket extends DataPacket implements ClientboundPacket{
 	}
 
 	protected function decodePayload(ByteBufferReader $in) : void{
-		$this->objectiveName = CommonTypes::getString($in);
+		$this->objectiveName = CommonTypes::getString($in, Limits::INT16_MAX);
 	}
 
 	protected function encodePayload(ByteBufferWriter $out) : void{

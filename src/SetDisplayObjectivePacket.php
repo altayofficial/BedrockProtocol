@@ -29,6 +29,7 @@ use pmmp\encoding\ByteBufferReader;
 use pmmp\encoding\ByteBufferWriter;
 use pmmp\encoding\VarInt;
 use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
+use pocketmine\utils\Limits;
 
 class SetDisplayObjectivePacket extends DataPacket implements ClientboundPacket{
 	public const NETWORK_ID = ProtocolInfo::SET_DISPLAY_OBJECTIVE_PACKET;
@@ -60,10 +61,10 @@ class SetDisplayObjectivePacket extends DataPacket implements ClientboundPacket{
 	}
 
 	protected function decodePayload(ByteBufferReader $in) : void{
-		$this->displaySlot = CommonTypes::getString($in);
-		$this->objectiveName = CommonTypes::getString($in);
-		$this->displayName = CommonTypes::getString($in);
-		$this->criteriaName = CommonTypes::getString($in);
+		$this->displaySlot = CommonTypes::getString($in, Limits::INT16_MAX);
+		$this->objectiveName = CommonTypes::getString($in, Limits::INT16_MAX);
+		$this->displayName = CommonTypes::getString($in, Limits::INT16_MAX);
+		$this->criteriaName = CommonTypes::getString($in, Limits::INT16_MAX);
 		$this->sortOrder = VarInt::readSignedInt($in);
 	}
 

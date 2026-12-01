@@ -66,7 +66,7 @@ class ResourcePackClientResponsePacket extends DataPacket implements Serverbound
 
 	protected function decodePayload(ByteBufferReader $in) : void{
 		$this->status = VarInt::readUnsignedInt($in);
-		CommonTypes::getString($in);
+		CommonTypes::skipBytes($in, VarInt::readUnsignedInt($in)); //status id, redundant with the status
 		$this->packIds = [];
 		if($this->status === self::STATUS_SEND_PACKS){
 			$entryCount = VarInt::readUnsignedInt($in);

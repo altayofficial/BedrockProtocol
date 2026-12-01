@@ -84,7 +84,7 @@ class PlayerUpdateEntityOverridesPacket extends DataPacket implements Clientboun
 		$this->actorRuntimeId = CommonTypes::getActorUniqueId($in);
 		$this->propertyIndex = VarInt::readUnsignedInt($in);
 		$this->updateType = OverrideUpdateType::fromPacket(VarInt::readUnsignedInt($in));
-		CommonTypes::getString($in);
+		CommonTypes::skipBytes($in, VarInt::readUnsignedInt($in)); //update type id, redundant with the update type
 		if($this->updateType === OverrideUpdateType::SET_INT_OVERRIDE){
 			$this->intOverrideValue = LE::readSignedInt($in);
 		}elseif($this->updateType === OverrideUpdateType::SET_FLOAT_OVERRIDE){
