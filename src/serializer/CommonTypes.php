@@ -68,6 +68,7 @@ use pocketmine\network\mcpe\protocol\types\skin\SkinData;
 use pocketmine\network\mcpe\protocol\types\skin\SkinImage;
 use pocketmine\network\mcpe\protocol\types\StructureSettings;
 use pocketmine\utils\Binary;
+use pocketmine\utils\Limits;
 use Ramsey\Uuid\Uuid;
 use Ramsey\Uuid\UuidInterface;
 use function count;
@@ -82,8 +83,12 @@ final class CommonTypes{
 	}
 
 	/** @throws DataDecodeException */
-	public static function getString(ByteBufferReader $in) : string{
-		return $in->readByteArray(VarInt::readUnsignedInt($in));
+	public static function getString(ByteBufferReader $in, int $maxLength = Limits::UINT32_MAX) : string{
+		$len = VarInt::readUnsignedInt($in);
+		if($len > $maxLength) {
+			throw new DataDecodeException("Expected string of at most $maxLength bytes, but got $len bytes");
+		}
+		return $in->readByteArray($len);
 	}
 
 	public static function putString(ByteBufferWriter $out, string $v) : void{
