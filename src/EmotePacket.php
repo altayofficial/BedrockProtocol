@@ -37,6 +37,9 @@ class EmotePacket extends DataPacket implements ClientboundPacket, ServerboundPa
 	public const FLAG_SERVER = 1 << 0;
 	public const FLAG_MUTE_ANNOUNCEMENT = 1 << 1;
 
+	//real ones are UUIDs (36 bytes), anything much longer is just something to relay to every viewer
+	public const MAX_EMOTE_ID_LENGTH = 64;
+
 	private int $actorRuntimeId;
 	private string $emoteId;
 	private int $emoteLengthTicks;
@@ -78,7 +81,7 @@ class EmotePacket extends DataPacket implements ClientboundPacket, ServerboundPa
 
 	protected function decodePayload(ByteBufferReader $in) : void{
 		$this->actorRuntimeId = CommonTypes::getActorRuntimeId($in);
-		$this->emoteId = CommonTypes::getString($in);
+		$this->emoteId = CommonTypes::getString($in, self::MAX_EMOTE_ID_LENGTH);
 		$this->emoteLengthTicks = VarInt::readUnsignedInt($in);
 		$this->xboxUserId = CommonTypes::getString($in, CommonTypes::MAX_XBOX_USER_ID_LENGTH);
 		$this->platformChatId = CommonTypes::getString($in);
