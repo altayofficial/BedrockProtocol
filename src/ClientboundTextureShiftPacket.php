@@ -31,7 +31,6 @@ use pmmp\encoding\ByteBufferWriter;
 use pmmp\encoding\VarInt;
 use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
 use pocketmine\network\mcpe\protocol\types\TextureShiftAction;
-use function count;
 
 class ClientboundTextureShiftPacket extends DataPacket implements ClientboundPacket{
 	public const NETWORK_ID = ProtocolInfo::CLIENTBOUND_TEXTURE_SHIFT_PACKET;
@@ -41,26 +40,18 @@ class ClientboundTextureShiftPacket extends DataPacket implements ClientboundPac
 	private string $collectionName;
 	private string $fromStep;
 	private string $toStep;
-	/**
-	 * @var string[]
-	 * @phpstan-var list<string>
-	 */
-	private array $allSteps;
 	private int $currentLengthTicks;
 	private int $totalLengthTicks;
 	private bool $enabled;
 
 	/**
 	 * @generate-create-func
-	 * @param string[] $allSteps
-	 * @phpstan-param list<string> $allSteps
 	 */
 	public static function create(
 		int $actionId,
 		string $collectionName,
 		string $fromStep,
 		string $toStep,
-		array $allSteps,
 		int $currentLengthTicks,
 		int $totalLengthTicks,
 		bool $enabled,
@@ -70,7 +61,6 @@ class ClientboundTextureShiftPacket extends DataPacket implements ClientboundPac
 		$result->collectionName = $collectionName;
 		$result->fromStep = $fromStep;
 		$result->toStep = $toStep;
-		$result->allSteps = $allSteps;
 		$result->currentLengthTicks = $currentLengthTicks;
 		$result->totalLengthTicks = $totalLengthTicks;
 		$result->enabled = $enabled;
@@ -88,12 +78,6 @@ class ClientboundTextureShiftPacket extends DataPacket implements ClientboundPac
 
 	public function getToStep() : string{ return $this->toStep; }
 
-	/**
-	 * @return string[]
-	 * @phpstan-return list<string>
-	 */
-	public function getAllSteps() : array{ return $this->allSteps; }
-
 	public function getCurrentLengthTicks() : int{ return $this->currentLengthTicks; }
 
 	public function getTotalLengthTicks() : int{ return $this->totalLengthTicks; }
@@ -106,10 +90,6 @@ class ClientboundTextureShiftPacket extends DataPacket implements ClientboundPac
 		$this->fromStep = CommonTypes::getString($in);
 		$this->toStep = CommonTypes::getString($in);
 
-		for($i = 0, $count = VarInt::readUnsignedInt($in); $i < $count; ++$i){
-			$this->allSteps[] = CommonTypes::getString($in);
-		}
-
 		$this->currentLengthTicks = VarInt::readUnsignedLong($in);
 		$this->totalLengthTicks = VarInt::readUnsignedLong($in);
 		$this->enabled = CommonTypes::getBool($in);
@@ -120,11 +100,6 @@ class ClientboundTextureShiftPacket extends DataPacket implements ClientboundPac
 		CommonTypes::putString($out, $this->collectionName);
 		CommonTypes::putString($out, $this->fromStep);
 		CommonTypes::putString($out, $this->toStep);
-
-		VarInt::writeUnsignedInt($out, count($this->allSteps));
-		foreach($this->allSteps as $step){
-			CommonTypes::putString($out, $step);
-		}
 
 		VarInt::writeUnsignedLong($out, $this->currentLengthTicks);
 		VarInt::writeUnsignedLong($out, $this->totalLengthTicks);

@@ -25,7 +25,10 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol\types\attribute;
 
+use pmmp\encoding\ByteBufferReader;
 use pmmp\encoding\ByteBufferWriter;
+use pmmp\encoding\VarInt;
+use pocketmine\network\mcpe\protocol\PacketDecodeException;
 
 /**
  * @see AttributeValueColor
@@ -35,4 +38,17 @@ abstract class AttributeValueColorValue{
 	abstract public function getTypeId() : int;
 
 	abstract public function write(ByteBufferWriter $out) : void;
+
+	public static function readRgb(ByteBufferReader $in) : self{
+		return match(VarInt::readUnsignedInt($in)){
+			AttributeValueColorRgbArray::ID => AttributeValueColorRgbArray::read($in),
+			AttributeValueColorString::ID => AttributeValueColorString::read($in),
+			default => throw new PacketDecodeException("Unknown RGB color type"),
+		};
+	}
+
+	public static function writeRgb(ByteBufferWriter $out, self $color) : void{
+		VarInt::writeUnsignedInt($out, $color->getTypeId());
+		$color->write($out);
+	}
 }

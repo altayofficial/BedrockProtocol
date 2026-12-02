@@ -27,6 +27,7 @@ namespace pocketmine\network\mcpe\protocol;
 
 use pmmp\encoding\ByteBufferReader;
 use pmmp\encoding\ByteBufferWriter;
+use pmmp\encoding\LE;
 use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
 use pocketmine\network\mcpe\protocol\types\audio\AudioContentPlaybackType;
 use pocketmine\network\mcpe\protocol\types\audio\SignedAudioContent;
@@ -38,16 +39,18 @@ class ClientboundPlayAudioContentPacket extends DataPacket implements Clientboun
 	private SignedAudioContent $playbackContent;
 	private AudioContentPlaybackType $playbackType;
 	private PlaySoundPacket $playSound;
+	private float $fadeOutSeconds = 0.0;
 
 	/**
 	 * @generate-create-func
 	 */
-	public static function create(SignedAudioContent $sharedMetadata, SignedAudioContent $playbackContent, AudioContentPlaybackType $playbackType, PlaySoundPacket $playSound) : self{
+	public static function create(SignedAudioContent $sharedMetadata, SignedAudioContent $playbackContent, AudioContentPlaybackType $playbackType, PlaySoundPacket $playSound, float $fadeOutSeconds = 0.0) : self{
 		$result = new self;
 		$result->sharedMetadata = $sharedMetadata;
 		$result->playbackContent = $playbackContent;
 		$result->playbackType = $playbackType;
 		$result->playSound = $playSound;
+		$result->fadeOutSeconds = $fadeOutSeconds;
 		return $result;
 	}
 
@@ -59,6 +62,8 @@ class ClientboundPlayAudioContentPacket extends DataPacket implements Clientboun
 
 	public function getPlaySound() : PlaySoundPacket{ return $this->playSound; }
 
+	public function getFadeOutSeconds() : float{ return $this->fadeOutSeconds; }
+
 	protected function decodePayload(ByteBufferReader $in) : void{
 		$this->sharedMetadata = SignedAudioContent::read($in);
 		$this->playbackContent = SignedAudioContent::read($in);
@@ -66,6 +71,7 @@ class ClientboundPlayAudioContentPacket extends DataPacket implements Clientboun
 
 		$this->playSound = new PlaySoundPacket();
 		$this->playSound->decodePayload($in);
+		$this->fadeOutSeconds = LE::readFloat($in);
 	}
 
 	protected function encodePayload(ByteBufferWriter $out) : void{
@@ -73,6 +79,7 @@ class ClientboundPlayAudioContentPacket extends DataPacket implements Clientboun
 		$this->playbackContent->write($out);
 		CommonTypes::putString($out, $this->playbackType->value);
 		$this->playSound->encodePayload($out);
+		LE::writeFloat($out, $this->fadeOutSeconds);
 	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{

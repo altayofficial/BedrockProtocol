@@ -42,7 +42,8 @@ class ResourcePackInfoEntry{
 		private bool $hasScripts = false,
 		private bool $isAddonPack = false,
 		private bool $isRtxCapable = false,
-		private string $cdnUrl = ""
+		private string $cdnUrl = "",
+		private bool $isPremiumPack = false
 	){}
 
 	public function getPackId() : UuidInterface{
@@ -79,6 +80,8 @@ class ResourcePackInfoEntry{
 
 	public function getCdnUrl() : string{ return $this->cdnUrl; }
 
+	public function isPremiumPack() : bool{ return $this->isPremiumPack; }
+
 	public function write(ByteBufferWriter $out) : void{
 		CommonTypes::putUUID($out, $this->packId);
 		CommonTypes::putString($out, $this->version);
@@ -89,6 +92,7 @@ class ResourcePackInfoEntry{
 		CommonTypes::putBool($out, $this->hasScripts);
 		CommonTypes::putBool($out, $this->isAddonPack);
 		CommonTypes::putBool($out, $this->isRtxCapable);
+		CommonTypes::putBool($out, $this->isPremiumPack);
 		CommonTypes::putString($out, $this->cdnUrl);
 	}
 
@@ -102,7 +106,8 @@ class ResourcePackInfoEntry{
 		$hasScripts = CommonTypes::getBool($in);
 		$isAddonPack = CommonTypes::getBool($in);
 		$rtxCapable = CommonTypes::getBool($in);
+		$isPremiumPack = CommonTypes::getBool($in);
 		$cdnUrl = CommonTypes::getString($in);
-		return new self($uuid, $version, $sizeBytes, $encryptionKey, $subPackName, $contentId, $hasScripts, $isAddonPack, $rtxCapable, $cdnUrl);
+		return new self($uuid, $version, $sizeBytes, $encryptionKey, $subPackName, $contentId, $hasScripts, $isAddonPack, $rtxCapable, $cdnUrl, $isPremiumPack);
 	}
 }

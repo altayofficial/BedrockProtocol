@@ -597,10 +597,6 @@ trait PacketHandlerDefaultImplTrait{
 		return false;
 	}
 
-	public function handleMotionPredictionHints(MotionPredictionHintsPacket $packet) : bool{
-		return false;
-	}
-
 	public function handleAnimateEntity(AnimateEntityPacket $packet) : bool{
 		return false;
 	}
@@ -1006,6 +1002,14 @@ trait PacketHandlerDefaultImplTrait{
 	}
 
 	public function handleVirtualContainerClose(VirtualContainerClosePacket $packet) : bool{
+		return false;
+	}
+
+	public function handleClientboundPackSettingsRemotePackCatalog(ClientboundPackSettingsRemotePackCatalogPacket $packet) : bool{
+		return false;
+	}
+
+	public function handleClientboundShiftCollections(ClientboundShiftCollectionsPacket $packet) : bool{
 		return false;
 	}
 }
