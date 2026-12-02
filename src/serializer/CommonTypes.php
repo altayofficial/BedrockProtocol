@@ -659,11 +659,17 @@ final class CommonTypes{
 		self::putVector3($out, $structureSettings->pivot);
 	}
 
-	/** @throws PacketDecodeException */
-	public static function getNbtRoot(ByteBufferReader $in) : TreeRoot{
+	/**
+	 * Pass $maxReads for NBT a client can send: it caps how many values the tree may hold, which is what decoding
+	 * really costs. 0 means no cap.
+	 *
+	 * @throws PacketDecodeException
+	 */
+	public static function getNbtRoot(ByteBufferReader $in, int $maxReads = 0) : TreeRoot{
 		$offset = $in->getOffset();
 		try{
-			return (new NetworkNbtSerializer())->read($in->getData(), $offset, 512);
+			$serializer = $maxReads > 0 ? new BudgetedNetworkNbtSerializer($maxReads) : new NetworkNbtSerializer();
+			return $serializer->read($in->getData(), $offset, 512);
 		}catch(NbtDataException $e){
 			throw PacketDecodeException::wrap($e, "Failed decoding NBT root");
 		}finally{
@@ -671,9 +677,13 @@ final class CommonTypes{
 		}
 	}
 
-	public static function getNbtCompoundRoot(ByteBufferReader $in) : CompoundTag{
+	/**
+	 * @see CommonTypes::getNbtRoot() for $maxReads
+	 * @throws PacketDecodeException
+	 */
+	public static function getNbtCompoundRoot(ByteBufferReader $in, int $maxReads = 0) : CompoundTag{
 		try{
-			return self::getNbtRoot($in)->mustGetCompoundTag();
+			return self::getNbtRoot($in, $maxReads)->mustGetCompoundTag();
 		}catch(NbtDataException $e){
 			throw PacketDecodeException::wrap($e, "Expected TAG_Compound NBT root");
 		}
