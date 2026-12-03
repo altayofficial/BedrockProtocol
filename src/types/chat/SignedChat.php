@@ -28,6 +28,7 @@ namespace pocketmine\network\mcpe\protocol\types\chat;
 use pmmp\encoding\ByteBufferReader;
 use pmmp\encoding\ByteBufferWriter;
 use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
+use pocketmine\utils\Limits;
 
 /**
  * @see ChatPacket
@@ -59,13 +60,13 @@ final class SignedChat{
 	public function getSignature() : string{ return $this->signature; }
 
 	public static function read(ByteBufferReader $in) : self{
-		$keyId = CommonTypes::getString($in);
-		$senderId = CommonTypes::getString($in);
-		$messageId = CommonTypes::getString($in);
-		$scanText = CommonTypes::getString($in);
-		$redactedText = CommonTypes::getString($in);
-		$authorName = CommonTypes::getString($in);
-		$signature = CommonTypes::getString($in);
+		$keyId = CommonTypes::getString($in, Limits::INT16_MAX);
+		$senderId = CommonTypes::getString($in, Limits::INT16_MAX);
+		$messageId = CommonTypes::getString($in, Limits::INT16_MAX);
+		$scanText = CommonTypes::getString($in, Limits::INT16_MAX);
+		$redactedText = CommonTypes::getString($in, Limits::INT16_MAX);
+		$authorName = CommonTypes::getString($in, Limits::INT16_MAX);
+		$signature = CommonTypes::getString($in, Limits::INT16_MAX);
 
 		return new self(
 			$keyId,

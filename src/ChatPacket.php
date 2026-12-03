@@ -30,6 +30,7 @@ use pmmp\encoding\ByteBufferWriter;
 use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
 use pocketmine\network\mcpe\protocol\types\chat\ChatFormatting;
 use pocketmine\network\mcpe\protocol\types\chat\SignedChat;
+use pocketmine\utils\Limits;
 
 /**
  * Chat message signed by the Mojang Chat Service
@@ -60,7 +61,7 @@ class ChatPacket extends DataPacket implements ClientboundPacket, ServerboundPac
 
 	protected function decodePayload(ByteBufferReader $in) : void{
 		$this->signedChat = SignedChat::read($in);
-		$this->roomId = CommonTypes::readOptional($in, CommonTypes::getString(...));
+		$this->roomId = CommonTypes::readOptional($in, static fn(ByteBufferReader $in) : string => CommonTypes::getString($in, Limits::INT16_MAX));
 		$this->formatting = CommonTypes::readOptional($in, ChatFormatting::read(...));
 	}
 

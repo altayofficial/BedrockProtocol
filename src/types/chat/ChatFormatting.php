@@ -28,6 +28,7 @@ namespace pocketmine\network\mcpe\protocol\types\chat;
 use pmmp\encoding\ByteBufferReader;
 use pmmp\encoding\ByteBufferWriter;
 use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
+use pocketmine\utils\Limits;
 
 /**
  * @see ChatPacket
@@ -50,10 +51,10 @@ final class ChatFormatting{
 	public function getMessagePostfix() : ?string{ return $this->messagePostfix; }
 
 	public static function read(ByteBufferReader $in) : self{
-		$namePrefix = CommonTypes::readOptional($in, CommonTypes::getString(...));
-		$namePostfix = CommonTypes::readOptional($in, CommonTypes::getString(...));
-		$messagePrefix = CommonTypes::readOptional($in, CommonTypes::getString(...));
-		$messagePostfix = CommonTypes::readOptional($in, CommonTypes::getString(...));
+		$namePrefix = CommonTypes::readOptional($in, static fn(ByteBufferReader $in) : string => CommonTypes::getString($in, Limits::INT16_MAX));
+		$namePostfix = CommonTypes::readOptional($in, static fn(ByteBufferReader $in) : string => CommonTypes::getString($in, Limits::INT16_MAX));
+		$messagePrefix = CommonTypes::readOptional($in, static fn(ByteBufferReader $in) : string => CommonTypes::getString($in, Limits::INT16_MAX));
+		$messagePostfix = CommonTypes::readOptional($in, static fn(ByteBufferReader $in) : string => CommonTypes::getString($in, Limits::INT16_MAX));
 
 		return new self(
 			$namePrefix,

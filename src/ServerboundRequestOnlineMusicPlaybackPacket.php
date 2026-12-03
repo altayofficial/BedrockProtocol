@@ -29,6 +29,7 @@ use pmmp\encoding\ByteBufferReader;
 use pmmp\encoding\ByteBufferWriter;
 use pmmp\encoding\LE;
 use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
+use pocketmine\utils\Limits;
 
 class ServerboundRequestOnlineMusicPlaybackPacket extends DataPacket implements ServerboundPacket{
 	public const NETWORK_ID = ProtocolInfo::SERVERBOUND_REQUEST_ONLINE_MUSIC_PLAYBACK_PACKET;
@@ -52,7 +53,7 @@ class ServerboundRequestOnlineMusicPlaybackPacket extends DataPacket implements 
 
 	protected function decodePayload(ByteBufferReader $in) : void{
 		$this->requestId = LE::readUnsignedInt($in);
-		$this->soundEventName = CommonTypes::getString($in);
+		$this->soundEventName = CommonTypes::getString($in, Limits::INT16_MAX);
 	}
 
 	protected function encodePayload(ByteBufferWriter $out) : void{
