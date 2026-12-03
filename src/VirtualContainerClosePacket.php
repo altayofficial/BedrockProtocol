@@ -58,9 +58,6 @@ class VirtualContainerClosePacket extends DataPacket implements ClientboundPacke
 
 	protected function decodePayload(ByteBufferReader $in) : void{
 		$this->sessionId = VarInt::readUnsignedLong($in);
-		if($this->sessionId === 0){
-			throw new PacketDecodeException("Virtual container session ID must be nonzero");
-		}
 		$this->kind = VirtualContainerCloseKind::fromPacket(Byte::readUnsigned($in));
 		$this->cause = VirtualContainerCloseCause::fromPacket(Byte::readUnsigned($in));
 	}
