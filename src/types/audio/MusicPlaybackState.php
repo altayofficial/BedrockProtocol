@@ -25,15 +25,20 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol\types\audio;
 
-use pocketmine\network\mcpe\protocol\types\PacketIntEnumTrait;
+use pocketmine\network\mcpe\protocol\PacketDecodeException;
 
-enum MusicPlaybackState : int{
-	use PacketIntEnumTrait;
-
-	case LOCAL = 0;
-	case ONLINE = 1;
+enum MusicPlaybackState : string{
+	case LOCAL = "local";
+	case ONLINE = "online";
 	// server has no definition for the sound event
-	case NOT_FOUND = 2;
+	case NOT_FOUND = "notfound";
 	// server isn't ready to verify registered audio content yet
-	case PENDING = 3;
+	case PENDING = "pending";
+
+	/**
+	 * @throws PacketDecodeException
+	 */
+	public static function fromPacket(string $value) : self{
+		return self::tryFrom($value) ?? throw new PacketDecodeException("Invalid raw value $value for " . self::class);
+	}
 }

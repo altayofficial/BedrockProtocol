@@ -25,10 +25,10 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\Byte;
 use pmmp\encoding\ByteBufferReader;
 use pmmp\encoding\ByteBufferWriter;
 use pmmp\encoding\LE;
+use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
 use pocketmine\network\mcpe\protocol\types\audio\MusicPlaybackState;
 use pocketmine\network\mcpe\protocol\types\audio\SignedAudioContent;
 
@@ -65,14 +65,14 @@ class ClientboundOnlineMusicPlaybackResponsePacket extends DataPacket implements
 
 	protected function decodePayload(ByteBufferReader $in) : void{
 		$this->requestId = LE::readUnsignedInt($in);
-		$this->state = MusicPlaybackState::fromPacket(Byte::readUnsigned($in));
+		$this->state = MusicPlaybackState::fromPacket(CommonTypes::getString($in));
 		$this->sharedMetadata = SignedAudioContent::read($in);
 		$this->playbackContent = SignedAudioContent::read($in);
 	}
 
 	protected function encodePayload(ByteBufferWriter $out) : void{
 		LE::writeUnsignedInt($out, $this->requestId);
-		Byte::writeUnsigned($out, $this->state->value);
+		CommonTypes::putString($out, $this->state->value);
 		$this->sharedMetadata->write($out);
 		$this->playbackContent->write($out);
 	}

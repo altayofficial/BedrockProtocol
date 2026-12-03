@@ -25,7 +25,6 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol\types\audio;
 
-use pmmp\encoding\Byte;
 use pmmp\encoding\ByteBufferReader;
 use pmmp\encoding\ByteBufferWriter;
 use pocketmine\network\mcpe\protocol\ClientboundMusicPlaybackFailurePacket;
@@ -46,14 +45,14 @@ final class MusicPlaybackFailureEntry{
 	public function getDescription() : string{ return $this->description; }
 
 	public static function read(ByteBufferReader $in) : self{
-		$state = MusicPlaybackState::fromPacket(Byte::readUnsigned($in));
+		$state = MusicPlaybackState::fromPacket(CommonTypes::getString($in));
 		$description = CommonTypes::getString($in);
 
 		return new self($state, $description);
 	}
 
 	public function write(ByteBufferWriter $out) : void{
-		Byte::writeUnsigned($out, $this->state->value);
+		CommonTypes::putString($out, $this->state->value);
 		CommonTypes::putString($out, $this->description);
 	}
 }
