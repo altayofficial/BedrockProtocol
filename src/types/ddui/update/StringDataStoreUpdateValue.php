@@ -29,6 +29,7 @@ use pmmp\encoding\ByteBufferReader;
 use pmmp\encoding\ByteBufferWriter;
 use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
 use pocketmine\network\mcpe\protocol\types\GetTypeIdFromConstTrait;
+use pocketmine\utils\Limits;
 
 final class StringDataStoreUpdateValue extends DataStoreUpdateValue{
 	use GetTypeIdFromConstTrait;
@@ -46,6 +47,6 @@ final class StringDataStoreUpdateValue extends DataStoreUpdateValue{
 	}
 
 	public static function read(ByteBufferReader $in) : self{
-		return new self(CommonTypes::getString($in));
+		return new self(CommonTypes::getString($in, Limits::INT16_MAX));
 	}
 }

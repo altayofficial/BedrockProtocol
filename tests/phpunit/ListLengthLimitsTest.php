@@ -55,7 +55,7 @@ class ListLengthLimitsTest extends TestCase{
 	}
 
 	private static function text(int $parameters) : string{
-		return "\x00\x02\x02\x00" . self::varint($parameters) . str_repeat("\x00", $parameters) . "\x00\x00\x00";
+		return "\x00\x02\x02\x00" . self::varint($parameters) . str_repeat("\x00", $parameters) . "\x00\x00\x00\x00";
 	}
 
 	private static function authInput(int $flags, int $blockActions) : string{
