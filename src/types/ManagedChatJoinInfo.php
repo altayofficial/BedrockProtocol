@@ -34,18 +34,19 @@ use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
  */
 final class ManagedChatJoinInfo{
 	public function __construct(
-		private ?bool $enabled
+		private bool $enabled
 	){}
 
-	public function isEnabled() : ?bool{ return $this->enabled; }
+	public function isEnabled() : bool{ return $this->enabled; }
 
 	public static function read(ByteBufferReader $in) : self{
-		$enabled = CommonTypes::readOptional($in, CommonTypes::getBool(...));
+		// hmm, ServerJoinInformation already wraps this whole struct in an optional, so the bool itself is plain
+		$enabled = CommonTypes::getBool($in);
 
 		return new self($enabled);
 	}
 
 	public function write(ByteBufferWriter $out) : void{
-		CommonTypes::writeOptional($out, $this->enabled, CommonTypes::putBool(...));
+		CommonTypes::putBool($out, $this->enabled);
 	}
 }
