@@ -33,6 +33,8 @@ use pocketmine\network\mcpe\protocol\PacketDecodeException;
 use function count;
 
 abstract class TransactionData{
+	public const MAX_ACTIONS = 50;
+
 	/** @var NetworkInventoryAction[] */
 	protected array $actions = [];
 
@@ -51,6 +53,9 @@ abstract class TransactionData{
 	 */
 	final public function decode(ByteBufferReader $in) : void{
 		$actionCount = VarInt::readUnsignedInt($in);
+		if($actionCount > self::MAX_ACTIONS){
+			throw new PacketDecodeException("Too many actions ($actionCount), at most " . self::MAX_ACTIONS . " are accepted");
+		}
 		for($i = 0; $i < $actionCount; ++$i){
 			$this->actions[] = (new NetworkInventoryAction())->read($in);
 		}

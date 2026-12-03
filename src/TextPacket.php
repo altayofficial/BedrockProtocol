@@ -52,6 +52,8 @@ class TextPacket extends DataPacket implements ClientboundPacket, ServerboundPac
 	public const TYPE_JSON = 10;
 	public const TYPE_JSON_ANNOUNCEMENT = 11;
 
+	public const MAX_PARAMETERS = 256;
+
 	public int $type;
 	public bool $needsTranslation = false;
 	public string $sourceName;
@@ -155,6 +157,9 @@ class TextPacket extends DataPacket implements ClientboundPacket, ServerboundPac
 				}
 				$this->message = CommonTypes::getString($in);
 				$count = VarInt::readUnsignedInt($in);
+				if($count > self::MAX_PARAMETERS){
+					throw new PacketDecodeException("Too many parameters ($count), at most " . self::MAX_PARAMETERS . " are accepted");
+				}
 				for($i = 0; $i < $count; ++$i){
 					$this->parameters[] = CommonTypes::getString($in);
 				}
@@ -162,7 +167,7 @@ class TextPacket extends DataPacket implements ClientboundPacket, ServerboundPac
 				break;
 		}
 
-		$this->xboxUserId = CommonTypes::getString($in);
+		$this->xboxUserId = CommonTypes::getString($in, CommonTypes::MAX_XBOX_USER_ID_LENGTH);
 		$this->platformChatId = CommonTypes::getString($in);
 		$this->filteredMessage = CommonTypes::readOptional($in, CommonTypes::getString(...));
 	}

@@ -39,6 +39,8 @@ class SkinData{
 
 	public const EMPTY_GEOMETRY_DATA = "{}";
 
+	public const MAX_LIST_LENGTH = 256;
+
 	private SkinImage $capeImage;
 	private string $fullSkinId;
 

@@ -34,6 +34,12 @@ use pocketmine\network\mcpe\protocol\types\CacheableNbt;
 class BlockActorDataPacket extends DataPacket implements ClientboundPacket, ServerboundPacket{
 	public const NETWORK_ID = ProtocolInfo::BLOCK_ACTOR_DATA_PACKET;
 
+	/**
+	 * Clients send this for sign text, which is a few dozen values. Servers send it for any block actor, so this
+	 * leaves plenty of room for those too while keeping a hostile packet at a few hundred KB of decoded NBT.
+	 */
+	public const MAX_NBT_READS = 4096;
+
 	public BlockPosition $blockPosition;
 	/** @phpstan-var CacheableNbt<\pocketmine\nbt\tag\CompoundTag> */
 	public CacheableNbt $nbt;
@@ -51,7 +57,7 @@ class BlockActorDataPacket extends DataPacket implements ClientboundPacket, Serv
 
 	protected function decodePayload(ByteBufferReader $in) : void{
 		$this->blockPosition = CommonTypes::getBlockPosition($in);
-		$this->nbt = new CacheableNbt(CommonTypes::getNbtCompoundRoot($in));
+		$this->nbt = new CacheableNbt(CommonTypes::getNbtCompoundRoot($in, self::MAX_NBT_READS));
 	}
 
 	protected function encodePayload(ByteBufferWriter $out) : void{

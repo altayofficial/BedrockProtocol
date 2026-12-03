@@ -29,9 +29,12 @@ use pmmp\encoding\Byte;
 use pmmp\encoding\ByteBufferReader;
 use pmmp\encoding\ByteBufferWriter;
 use pmmp\encoding\VarInt;
+use pocketmine\network\mcpe\protocol\PacketDecodeException;
 use function count;
 
 final class InventoryTransactionChangedSlotsHack{
+	public const MAX_LIST_LENGTH = 256;
+
 	/**
 	 * @param int[] $changedSlotIndexes
 	 */
@@ -45,10 +48,30 @@ final class InventoryTransactionChangedSlotsHack{
 	/** @return int[] */
 	public function getChangedSlotIndexes() : array{ return $this->changedSlotIndexes; }
 
+	/**
+	 * @return self[]
+	 * @phpstan-return list<self>
+	 */
+	public static function readList(ByteBufferReader $in) : array{
+		$len = VarInt::readUnsignedInt($in);
+		if($len > self::MAX_LIST_LENGTH){
+			throw new PacketDecodeException("Too many changed slot entries ($len), at most " . self::MAX_LIST_LENGTH . " can differ");
+		}
+		$result = [];
+		for($i = 0; $i < $len; ++$i){
+			$result[] = self::read($in);
+		}
+		return $result;
+	}
+
 	public static function read(ByteBufferReader $in) : self{
 		$containerId = Byte::readUnsigned($in);
+		$len = VarInt::readUnsignedInt($in);
+		if($len > self::MAX_LIST_LENGTH){
+			throw new PacketDecodeException("Too many changed slots for container $containerId ($len), at most " . self::MAX_LIST_LENGTH . " can differ");
+		}
 		$changedSlots = [];
-		for($i = 0, $len = VarInt::readUnsignedInt($in); $i < $len; ++$i){
+		for($i = 0; $i < $len; ++$i){
 			$changedSlots[] = Byte::readUnsigned($in);
 		}
 		return new self($containerId, $changedSlots);

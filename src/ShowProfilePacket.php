@@ -44,7 +44,7 @@ class ShowProfilePacket extends DataPacket implements ClientboundPacket{
 	}
 
 	protected function decodePayload(ByteBufferReader $in) : void{
-		$this->xuid = CommonTypes::getString($in);
+		$this->xuid = CommonTypes::getString($in, CommonTypes::MAX_XBOX_USER_ID_LENGTH);
 	}
 
 	protected function encodePayload(ByteBufferWriter $out) : void{

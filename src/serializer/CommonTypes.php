@@ -68,8 +68,10 @@ use pocketmine\network\mcpe\protocol\types\skin\SkinData;
 use pocketmine\network\mcpe\protocol\types\skin\SkinImage;
 use pocketmine\network\mcpe\protocol\types\StructureSettings;
 use pocketmine\utils\Binary;
+use pocketmine\utils\Limits;
 use Ramsey\Uuid\Uuid;
 use Ramsey\Uuid\UuidInterface;
+use ValueError;
 use function count;
 use function strlen;
 use function strrev;
@@ -77,13 +79,23 @@ use function substr;
 
 final class CommonTypes{
 
+	public const MAX_TRUSTED_SKIN_FLAG_LENGTH = 16;
+	/**
+	 * Xbox Live XUIDs are 16 decimal digits; the + 4 is a 4-byte safety margin (also covering the full 20-digit uint64 decimal range).
+	 */
+	public const MAX_XBOX_USER_ID_LENGTH = 16 + 4;
+
 	private function __construct(){
 		//NOOP
 	}
 
 	/** @throws DataDecodeException */
-	public static function getString(ByteBufferReader $in) : string{
-		return $in->readByteArray(VarInt::readUnsignedInt($in));
+	public static function getString(ByteBufferReader $in, int $maxLength = Limits::UINT32_MAX) : string{
+		$len = VarInt::readUnsignedInt($in);
+		if($len > $maxLength) {
+			throw new DataDecodeException("Expected string of at most $maxLength bytes, but got $len bytes");
+		}
+		return $in->readByteArray($len);
 	}
 
 	public static function putString(ByteBufferWriter $out, string $v) : void{
@@ -116,10 +128,13 @@ final class CommonTypes{
 
 	/** @throws DataDecodeException */
 	public static function getSkin(ByteBufferReader $in) : SkinData{
-		$skinId = self::getString($in);
-		$skinResourcePatch = self::getString($in);
+		$skinId = self::getString($in, Limits::UINT16_MAX);
+		$skinResourcePatch = self::getString($in, Limits::UINT16_MAX);
 		$skinData = self::getSkinImage($in);
 		$animationCount = VarInt::readUnsignedInt($in);
+		if($animationCount > SkinData::MAX_LIST_LENGTH){
+			throw new PacketDecodeException("Too many skin animations ($animationCount), at most " . SkinData::MAX_LIST_LENGTH . " are accepted");
+		}
 		$animations = [];
 		for($i = 0; $i < $animationCount; ++$i){
 			$skinImage = self::getSkinImage($in);
@@ -130,13 +145,16 @@ final class CommonTypes{
 		}
 		$capeData = self::getSkinImage($in);
 		$geometryData = self::getString($in);
-		$geometryDataVersion = self::getString($in);
+		$geometryDataVersion = self::getString($in, Limits::UINT16_MAX);
 		$animationData = self::getString($in);
-		$capeId = self::getString($in);
-		$fullSkinId = self::getString($in);
+		$capeId = self::getString($in, Limits::UINT16_MAX);
+		$fullSkinId = self::getString($in, Limits::UINT16_MAX);
 		$armSize = Byte::readUnsigned($in);
 		$skinColor = LE::readSignedInt($in);
 		$personaPieceCount = VarInt::readUnsignedInt($in);
+		if($personaPieceCount > SkinData::MAX_LIST_LENGTH){
+			throw new PacketDecodeException("Too many persona pieces ($personaPieceCount), at most " . SkinData::MAX_LIST_LENGTH . " are accepted");
+		}
 		$personaPieces = [];
 		for($i = 0; $i < $personaPieceCount; ++$i){
 			$pieceId = self::getString($in);
@@ -147,6 +165,9 @@ final class CommonTypes{
 			$personaPieces[] = new PersonaSkinPiece($pieceId, $pieceType, $packId, $isDefaultPiece, $productId);
 		}
 		$pieceTintColorCount = VarInt::readUnsignedInt($in);
+		if($pieceTintColorCount > SkinData::MAX_LIST_LENGTH){
+			throw new PacketDecodeException("Too many piece tint colors ($pieceTintColorCount), at most " . SkinData::MAX_LIST_LENGTH . " are accepted");
+		}
 		$pieceTintColors = [];
 		for($i = 0; $i < $pieceTintColorCount; ++$i){
 			$pieceType = self::getString($in);
@@ -165,8 +186,8 @@ final class CommonTypes{
 		$capeOnClassic = self::getBool($in);
 		$isPrimaryUser = self::getBool($in);
 		$override = self::getBool($in);
-		$trustedSkinFlag = self::getString($in);
-		$profileHash = self::getString($in);
+		$trustedSkinFlag = self::getString($in, self::MAX_TRUSTED_SKIN_FLAG_LENGTH);
+		$profileHash = self::getString($in, Limits::UINT16_MAX);
 
 		return new SkinData(
 			$skinId,
@@ -638,11 +659,17 @@ final class CommonTypes{
 		self::putVector3($out, $structureSettings->pivot);
 	}
 
-	/** @throws PacketDecodeException */
-	public static function getNbtRoot(ByteBufferReader $in) : TreeRoot{
+	/**
+	 * Pass $maxReads for NBT a client can send: it caps how many values the tree may hold, which is what decoding
+	 * really costs. 0 means no cap.
+	 *
+	 * @throws PacketDecodeException
+	 */
+	public static function getNbtRoot(ByteBufferReader $in, int $maxReads = 0) : TreeRoot{
 		$offset = $in->getOffset();
 		try{
-			return (new NetworkNbtSerializer())->read($in->getData(), $offset, 512);
+			$serializer = $maxReads > 0 ? new BudgetedNetworkNbtSerializer($maxReads) : new NetworkNbtSerializer();
+			return $serializer->read($in->getData(), $offset, 512);
 		}catch(NbtDataException $e){
 			throw PacketDecodeException::wrap($e, "Failed decoding NBT root");
 		}finally{
@@ -650,9 +677,13 @@ final class CommonTypes{
 		}
 	}
 
-	public static function getNbtCompoundRoot(ByteBufferReader $in) : CompoundTag{
+	/**
+	 * @see CommonTypes::getNbtRoot() for $maxReads
+	 * @throws PacketDecodeException
+	 */
+	public static function getNbtCompoundRoot(ByteBufferReader $in, int $maxReads = 0) : CompoundTag{
 		try{
-			return self::getNbtRoot($in)->mustGetCompoundTag();
+			return self::getNbtRoot($in, $maxReads)->mustGetCompoundTag();
 		}catch(NbtDataException $e){
 			throw PacketDecodeException::wrap($e, "Expected TAG_Compound NBT root");
 		}
@@ -753,5 +784,22 @@ final class CommonTypes{
 		}else{
 			self::putBool($out, false);
 		}
+	}
+
+	/**
+	 * Skips $len bytes in the buffer without allocating a string.
+	 *
+	 * @throws DataDecodeException if there are not enough bytes available
+	 * @throws ValueError         if $len is negative
+	 */
+	public static function skipBytes(ByteBufferReader $in, int $len) : void{
+		if($len < 0){
+			throw new ValueError("Length cannot be negative");
+		}
+		$remaining = $in->getUnreadLength();
+		if($len > $remaining){
+			throw new DataDecodeException("Need at least $len bytes, but only have $remaining bytes");
+		}
+		$in->setOffset($in->getOffset() + $len);
 	}
 }

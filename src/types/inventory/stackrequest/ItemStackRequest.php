@@ -36,6 +36,9 @@ use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
 use function count;
 
 final class ItemStackRequest{
+	public const MAX_ACTIONS = 60;
+	public const MAX_FILTER_STRINGS = 256;
+
 	/**
 	 * @param ItemStackRequestAction[] $actions
 	 * @param string[]                 $filterStrings
@@ -93,13 +96,21 @@ final class ItemStackRequest{
 	public static function read(ByteBufferReader $in) : self{
 		$requestId = CommonTypes::readItemStackRequestId($in);
 		$actions = [];
-		for($i = 0, $len = VarInt::readUnsignedInt($in); $i < $len; ++$i){
+		$len = VarInt::readUnsignedInt($in);
+		if($len > self::MAX_ACTIONS){
+			throw new PacketDecodeException("Too many actions in request $requestId ($len), at most " . self::MAX_ACTIONS . " are accepted");
+		}
+		for($i = 0; $i < $len; ++$i){
 			$typeId = VarInt::readUnsignedInt($in);
 			Byte::readUnsigned($in); //legacy type id, unused
 			$actions[] = self::readAction($in, $typeId);
 		}
 		$filterStrings = [];
-		for($i = 0, $len = VarInt::readUnsignedInt($in); $i < $len; ++$i){
+		$len = VarInt::readUnsignedInt($in);
+		if($len > self::MAX_FILTER_STRINGS){
+			throw new PacketDecodeException("Too many filter strings in request $requestId ($len), at most " . self::MAX_FILTER_STRINGS . " are accepted");
+		}
+		for($i = 0; $i < $len; ++$i){
 			$filterStrings[] = CommonTypes::getString($in);
 		}
 		$filterStringCause = LE::readSignedInt($in);

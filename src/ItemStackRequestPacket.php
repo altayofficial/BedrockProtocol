@@ -34,6 +34,8 @@ use function count;
 class ItemStackRequestPacket extends DataPacket implements ServerboundPacket{
 	public const NETWORK_ID = ProtocolInfo::ITEM_STACK_REQUEST_PACKET;
 
+	public const MAX_REQUESTS = 80;
+
 	/** @var ItemStackRequest[] */
 	private array $requests;
 
@@ -52,7 +54,11 @@ class ItemStackRequestPacket extends DataPacket implements ServerboundPacket{
 
 	protected function decodePayload(ByteBufferReader $in) : void{
 		$this->requests = [];
-		for($i = 0, $len = VarInt::readUnsignedInt($in); $i < $len; ++$i){
+		$len = VarInt::readUnsignedInt($in);
+		if($len > self::MAX_REQUESTS){
+			throw new PacketDecodeException("Too many requests ($len), at most " . self::MAX_REQUESTS . " are accepted");
+		}
+		for($i = 0; $i < $len; ++$i){
 			$this->requests[] = ItemStackRequest::read($in);
 		}
 	}

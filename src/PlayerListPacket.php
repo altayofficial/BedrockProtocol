@@ -84,7 +84,7 @@ class PlayerListPacket extends DataPacket implements ClientboundPacket{
 				$entry->uuid = CommonTypes::getUUID($in);
 				$entry->actorUniqueId = CommonTypes::getActorUniqueId($in);
 				$entry->username = CommonTypes::getString($in);
-				$entry->xboxUserId = CommonTypes::getString($in);
+				$entry->xboxUserId = CommonTypes::getString($in, CommonTypes::MAX_XBOX_USER_ID_LENGTH);
 				$entry->playFabId = CommonTypes::getString($in);
 				$entry->platformChatId = CommonTypes::getString($in);
 				if($in->getUnreadLength() === 0){

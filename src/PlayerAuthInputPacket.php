@@ -46,6 +46,8 @@ use function count;
 class PlayerAuthInputPacket extends DataPacket implements ServerboundPacket{
 	public const NETWORK_ID = ProtocolInfo::PLAYER_AUTH_INPUT_PACKET;
 
+	public const MAX_BLOCK_ACTIONS = 100;
+
 	private Vector3 $position;
 	private float $pitch;
 	private float $yaw;
@@ -288,6 +290,9 @@ class PlayerAuthInputPacket extends DataPacket implements ServerboundPacket{
 		$this->headYaw = LE::readFloat($in);
 		$this->inputFlags = new BitSet(PlayerAuthInputFlags::NUMBER_OF_FLAGS);
 		$count = VarInt::readUnsignedInt($in);
+		if($count > PlayerAuthInputFlags::NUMBER_OF_FLAGS){
+			throw new PacketDecodeException("Too many input flags ($count), there are only " . PlayerAuthInputFlags::NUMBER_OF_FLAGS);
+		}
 		for($i = 0; $i < $count; ++$i){
 			$flag = VarInt::readSignedInt($in);
 			if($flag < 0 || $flag >= PlayerAuthInputFlags::NUMBER_OF_FLAGS){
@@ -306,6 +311,9 @@ class PlayerAuthInputPacket extends DataPacket implements ServerboundPacket{
 		$this->blockActions = CommonTypes::readOptional($in, function(ByteBufferReader $in) : array{
 				$blockActions = [];
 				$max = VarInt::readUnsignedInt($in);
+				if($max > self::MAX_BLOCK_ACTIONS){
+					throw new PacketDecodeException("Too many block actions ($max), at most " . self::MAX_BLOCK_ACTIONS . " are accepted");
+				}
 				for($i = 0; $i < $max; ++$i){
 					$actionType = VarInt::readSignedInt($in);
 					//every action carries block info since 1.26.40 - previously only a subset did, and STOP_BREAK
