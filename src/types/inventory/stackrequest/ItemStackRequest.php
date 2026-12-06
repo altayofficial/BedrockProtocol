@@ -38,6 +38,7 @@ use function count;
 final class ItemStackRequest{
 	public const MAX_ACTIONS = 60;
 	public const MAX_FILTER_STRINGS = 256;
+	public const MAX_LISTED_ITEMS = 256;
 
 	/**
 	 * @param ItemStackRequestAction[] $actions
@@ -96,6 +97,7 @@ final class ItemStackRequest{
 	public static function read(ByteBufferReader $in) : self{
 		$requestId = CommonTypes::readItemStackRequestId($in);
 		$actions = [];
+		$listedItems = 0;
 		$len = VarInt::readUnsignedInt($in);
 		if($len > self::MAX_ACTIONS){
 			throw new PacketDecodeException("Too many actions in request $requestId ($len), at most " . self::MAX_ACTIONS . " are accepted");
@@ -103,7 +105,16 @@ final class ItemStackRequest{
 		for($i = 0; $i < $len; ++$i){
 			$typeId = VarInt::readUnsignedInt($in);
 			Byte::readUnsigned($in); //legacy type id, unused
-			$actions[] = self::readAction($in, $typeId);
+			$action = self::readAction($in, $typeId);
+			if($action instanceof DeprecatedCraftingResultsStackRequestAction){
+				$listedItems += count($action->getResults());
+			}elseif($action instanceof CraftRecipeAutoStackRequestAction){
+				$listedItems += count($action->getIngredients());
+			}
+			if($listedItems > self::MAX_LISTED_ITEMS){
+				throw new PacketDecodeException("Too many results and ingredients in request $requestId ($listedItems), at most " . self::MAX_LISTED_ITEMS . " are accepted");
+			}
+			$actions[] = $action;
 		}
 		$filterStrings = [];
 		$len = VarInt::readUnsignedInt($in);
