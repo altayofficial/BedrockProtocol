@@ -35,6 +35,7 @@ class ItemStackRequestPacket extends DataPacket implements ServerboundPacket{
 	public const NETWORK_ID = ProtocolInfo::ITEM_STACK_REQUEST_PACKET;
 
 	public const MAX_REQUESTS = 80;
+	public const MAX_LISTED_ITEMS = 1024;
 
 	/** @var ItemStackRequest[] */
 	private array $requests;
@@ -58,8 +59,9 @@ class ItemStackRequestPacket extends DataPacket implements ServerboundPacket{
 		if($len > self::MAX_REQUESTS){
 			throw new PacketDecodeException("Too many requests ($len), at most " . self::MAX_REQUESTS . " are accepted");
 		}
+		$listedItems = 0;
 		for($i = 0; $i < $len; ++$i){
-			$this->requests[] = ItemStackRequest::read($in);
+			$this->requests[] = ItemStackRequest::read($in, $listedItems);
 		}
 	}
 

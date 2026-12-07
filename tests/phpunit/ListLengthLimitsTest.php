@@ -44,6 +44,8 @@ use pocketmine\network\mcpe\protocol\types\skin\SkinData;
 use pocketmine\network\mcpe\protocol\types\skin\SkinImage;
 use Ramsey\Uuid\Uuid;
 use function array_fill;
+use function intdiv;
+use function min;
 use function str_repeat;
 
 class ListLengthLimitsTest extends TestCase{
@@ -73,6 +75,17 @@ class ListLengthLimitsTest extends TestCase{
 
 	private static function stackRequest(string $actions, int $actionCount, int $filterStrings) : string{
 		return "\x01\x00" . self::varint($actionCount) . $actions . self::varint($filterStrings) . str_repeat("\x00", $filterStrings) . "\x00\x00\x00\x00";
+	}
+
+	private static function stackRequestsWithResults(int $results) : string{
+		$perRequest = DeprecatedCraftingResultsStackRequestAction::MAX_RESULTS;
+		$requests = intdiv($results + $perRequest - 1, $perRequest);
+		$payload = self::varint($requests);
+		for($left = $results; $left > 0; $left -= $perRequest){
+			$count = min($left, $perRequest);
+			$payload .= "\x00" . self::varint(1) . "\x12\x00" . self::varint($count) . str_repeat("\x00", $count * 6) . "\x00" . self::varint(0) . "\x00\x00\x00\x00";
+		}
+		return $payload;
 	}
 
 	private static function transaction(int $actions) : string{
@@ -141,6 +154,11 @@ class ListLengthLimitsTest extends TestCase{
 			$packet(new ItemStackRequestPacket()),
 			static fn(int $n) : string => $header(ItemStackRequestPacket::NETWORK_ID) . self::stackRequest("\x0b\x00\x00\x00" . self::varint($n) . str_repeat("\x00", $n * 4), 1, 0),
 			CraftRecipeAutoStackRequestAction::MAX_INGREDIENTS
+		];
+		yield "results listed by a whole packet" => [
+			$packet(new ItemStackRequestPacket()),
+			static fn(int $n) : string => $header(ItemStackRequestPacket::NETWORK_ID) . self::stackRequestsWithResults($n),
+			ItemStackRequestPacket::MAX_LISTED_ITEMS
 		];
 		yield "transaction actions" => [
 			$packet(new InventoryTransactionPacket()),

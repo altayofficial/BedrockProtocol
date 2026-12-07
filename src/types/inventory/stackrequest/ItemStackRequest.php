@@ -31,6 +31,7 @@ use pmmp\encoding\ByteBufferWriter;
 use pmmp\encoding\DataDecodeException;
 use pmmp\encoding\LE;
 use pmmp\encoding\VarInt;
+use pocketmine\network\mcpe\protocol\ItemStackRequestPacket;
 use pocketmine\network\mcpe\protocol\PacketDecodeException;
 use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
 use function count;
@@ -93,7 +94,7 @@ final class ItemStackRequest{
 		};
 	}
 
-	public static function read(ByteBufferReader $in) : self{
+	public static function read(ByteBufferReader $in, int &$listedItems = 0) : self{
 		$requestId = CommonTypes::readItemStackRequestId($in);
 		$actions = [];
 		$len = VarInt::readUnsignedInt($in);
@@ -103,7 +104,16 @@ final class ItemStackRequest{
 		for($i = 0; $i < $len; ++$i){
 			$typeId = VarInt::readUnsignedInt($in);
 			Byte::readUnsigned($in); //legacy type id, unused
-			$actions[] = self::readAction($in, $typeId);
+			$action = self::readAction($in, $typeId);
+			if($action instanceof DeprecatedCraftingResultsStackRequestAction){
+				$listedItems += count($action->getResults());
+			}elseif($action instanceof CraftRecipeAutoStackRequestAction){
+				$listedItems += count($action->getIngredients());
+			}
+			if($listedItems > ItemStackRequestPacket::MAX_LISTED_ITEMS){
+				throw new PacketDecodeException("Too many results and ingredients listed ($listedItems), at most " . ItemStackRequestPacket::MAX_LISTED_ITEMS . " are accepted");
+			}
+			$actions[] = $action;
 		}
 		$filterStrings = [];
 		$len = VarInt::readUnsignedInt($in);
