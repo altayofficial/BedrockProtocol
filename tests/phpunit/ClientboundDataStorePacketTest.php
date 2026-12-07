@@ -28,36 +28,18 @@ namespace pocketmine\network\mcpe\protocol;
 use PHPUnit\Framework\TestCase;
 use pmmp\encoding\ByteBufferReader;
 use pmmp\encoding\ByteBufferWriter;
-use pocketmine\network\mcpe\protocol\types\cereal\DynamicValueBool;
-use pocketmine\network\mcpe\protocol\types\cereal\DynamicValueDouble;
-use pocketmine\network\mcpe\protocol\types\cereal\DynamicValueList;
-use pocketmine\network\mcpe\protocol\types\cereal\DynamicValueLong;
-use pocketmine\network\mcpe\protocol\types\cereal\DynamicValueMap;
-use pocketmine\network\mcpe\protocol\types\cereal\DynamicValueString;
 use pocketmine\network\mcpe\protocol\types\ddui\DataStoreChange;
 use pocketmine\network\mcpe\protocol\types\ddui\DataStoreRemoval;
 use pocketmine\network\mcpe\protocol\types\ddui\DataStoreUpdate;
+use pocketmine\network\mcpe\protocol\types\ddui\update\DoubleDataStoreUpdateValue;
 use pocketmine\network\mcpe\protocol\types\ddui\update\StringDataStoreUpdateValue;
 
 class ClientboundDataStorePacketTest extends TestCase{
 
 	public function testRoundTrip() : void{
-		$tree = new DynamicValueMap([
-			"title" => new DynamicValueString("Settings"),
-			"layout" => new DynamicValueMap([
-				"first" => new DynamicValueMap([
-					"toggled" => new DynamicValueBool(true),
-					"value" => new DynamicValueLong(-5),
-				]),
-				"length" => new DynamicValueLong(1),
-			]),
-			"ratio" => new DynamicValueDouble(0.5),
-			"tags" => new DynamicValueList([new DynamicValueString("a"), null]),
-			"nothing" => null,
-		]);
 		$pk = ClientboundDataStorePacket::create([
-			new DataStoreChange("minecraft", "custom_form_data_0", 3, $tree),
-			new DataStoreUpdate("minecraft", "custom_form_data_0", "layout.first.label", new StringDataStoreUpdateValue("x"), 4, 5),
+			new DataStoreChange("custom_form_data_0", 3, new DoubleDataStoreUpdateValue(0.5)),
+			new DataStoreUpdate("custom_form_data_0", new StringDataStoreUpdateValue("x"), 4),
 			new DataStoreRemoval("minecraft"),
 		]);
 

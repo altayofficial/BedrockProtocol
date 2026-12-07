@@ -23,39 +23,45 @@
 
 declare(strict_types=1);
 
-namespace pocketmine\network\mcpe\protocol\types\inventory\stackrequest;
+namespace pocketmine\network\mcpe\protocol\types\attribute;
 
-use pmmp\encoding\Byte;
 use pmmp\encoding\ByteBufferReader;
 use pmmp\encoding\ByteBufferWriter;
 use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
-use pocketmine\network\mcpe\protocol\types\GetTypeIdFromConstTrait;
 
 /**
- * Placeholder action Mojang shipped ahead of whatever feature it's meant for.
+ * @see AttributeEnvironment
  */
-final class ReservedStackRequestAction extends ItemStackRequestAction{
-	use GetTypeIdFromConstTrait;
+final class AttributeValueString extends AttributeValue{
+	public const ID = AttributeValueType::STRING;
 
-	public const ID = ItemStackRequestActionType::CRAFTING_RESERVED;
+	public const OPERATION_OVERRIDE = "override";
 
 	public function __construct(
-		private string $reservedId,
-		private int $numCrafts
+		private string $value,
+		private string $operation,
 	){}
 
-	public function getReservedId() : string{ return $this->reservedId; }
+	public function getTypeId() : int{
+		return self::ID;
+	}
 
-	public function getNumCrafts() : int{ return $this->numCrafts; }
+	public function getValue() : string{ return $this->value; }
+
+	public function getOperation() : string{ return $this->operation; }
 
 	public static function read(ByteBufferReader $in) : self{
-		$reservedId = CommonTypes::getString($in);
-		$numCrafts = Byte::readUnsigned($in);
-		return new self($reservedId, $numCrafts);
+		$value = CommonTypes::getString($in);
+		$operation = CommonTypes::getString($in);
+
+		return new self(
+			$value,
+			$operation
+		);
 	}
 
 	public function write(ByteBufferWriter $out) : void{
-		CommonTypes::putString($out, $this->reservedId);
-		Byte::writeUnsigned($out, $this->numCrafts);
+		CommonTypes::putString($out, $this->value);
+		CommonTypes::putString($out, $this->operation);
 	}
 }
